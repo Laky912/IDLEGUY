@@ -1,32 +1,29 @@
 package com.example.rangehighlight;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class RangeCheck {
-    /** Alcance de ataque en supervivencia (bloques). */
     public static final double REACH = 3.0;
-
     private RangeCheck() {}
 
     public static boolean inRange(Entity target) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        PlayerEntity me = mc.player;
+        Minecraft mc = Minecraft.getInstance();
+        Player me = mc.player;
         if (me == null || target == me) return false;
         if (!(target instanceof LivingEntity living) || !living.isAlive()) return false;
-        if (!(target instanceof Monster) && !(target instanceof PlayerEntity)) return false;
+        if (!(target instanceof Monster) && !(target instanceof Player)) return false;
 
-        Vec3d eye = me.getEyePos();
-        Box b = target.getBoundingBox();
-        double cx = MathHelper.clamp(eye.x, b.minX, b.maxX);
-        double cy = MathHelper.clamp(eye.y, b.minY, b.maxY);
-        double cz = MathHelper.clamp(eye.z, b.minZ, b.maxZ);
-        return eye.squaredDistanceTo(cx, cy, cz) <= REACH * REACH;
+        Vec3 eye = me.getEyePosition();
+        AABB box = target.getBoundingBox();
+        double x = Math.max(box.minX, Math.min(eye.x, box.maxX));
+        double y = Math.max(box.minY, Math.min(eye.y, box.maxY));
+        double z = Math.max(box.minZ, Math.min(eye.z, box.maxZ));
+        return eye.distanceToSqr(x, y, z) <= REACH * REACH;
     }
 }
