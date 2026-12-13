@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "rangehighlight",
+  "id": "commandkey",
   "version": "${version}",
-  "name": "Range Highlight",
-  "description": "Resalta en rojo a los enemigos que estan dentro de tu rango de ataque.",
+  "name": "CommandKey",
+  "description": "Asocia comandos personalizados a teclas desde un menú dentro del juego.",
   "environment": "client",
-  "mixins": [
-    { "config": "rangehighlight.mixins.json", "environment": "client" }
-  ],
+  "entrypoints": {
+    "client": [
+      "com.example.commandkey.CommandKey"
+    ]
+  },
   "depends": {
     "fabricloader": ">=0.14.21",
     "minecraft": "~1.20",
