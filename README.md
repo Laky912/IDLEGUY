@@ -1,9 +1,9 @@
-# CommandKey + AutoTotem
+# CommandKey + Range Highlight
 
-Mod cliente para **Minecraft 1.20 + Fabric**.
+Mod cliente para **Minecraft Java 26.2 + Fabric**.
 
 ## CommandKey
-1. Instala Fabric Loader para Minecraft 1.20 y Fabric API.
+1. Instala Fabric Loader para Minecraft 26.2 y Fabric API.
 2. Copia el JAR en la carpeta `mods`.
 3. Pulsa **J** para abrir el menú.
 4. Escribe un comando (por ejemplo `/spawn`) y una tecla (por ejemplo `O`).
@@ -11,14 +11,10 @@ Mod cliente para **Minecraft 1.20 + Fabric**.
 
 La tecla del menú se puede cambiar en **Opciones → Controles → Asignación de teclas**.
 
-## AutoTotem
-- Pulsa **G** una vez para equipar un tótem en la mano secundaria.
-- Busca en las 36 ranuras normales del inventario, incluida la hotbar.
-- Si ya tienes un tótem equipado, no lo cambia.
-- Muestra un aviso si no tienes tótems o si el cursor está ocupado.
-- La tecla se puede cambiar en **Opciones → Controles → Asignación de teclas**.
+## Range Highlight
+- Resalta en rojo a jugadores y monstruos vivos situados a 3 bloques o menos.
+- Es un resaltado local del cliente; no requiere instalar el mod en el servidor.
 
 ## Notas
-- Es un mod de cliente; no requiere instalarlo en el servidor.
-- El servidor puede rechazar o limitar intercambios de inventario.
-- Configuración de CommandKey guardada en `config/commandkey.json`.
+- AutoTotem no está incluido en esta versión.
+- La configuración de CommandKey se guarda en `config/commandkey.json`.
