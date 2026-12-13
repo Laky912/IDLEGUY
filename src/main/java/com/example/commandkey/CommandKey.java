@@ -31,6 +31,7 @@ public class CommandKey implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         load();
+        AutoTotem.initialize();
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.commandkey.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.commandkey"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
