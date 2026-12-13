@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyMapping.Category;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
@@ -48,7 +47,7 @@ public class CommandKey implements ClientModInitializer {
             for (int i = 0; i < COMMANDS.size(); i++) {
                 CommandEntry entry = COMMANDS.get(i);
                 int code = keyCode(entry.key);
-                boolean down = code != GLFW.GLFW_KEY_UNKNOWN && InputUtil.isKeyDown(client.getWindow(), code);
+                boolean down = code != GLFW.GLFW_KEY_UNKNOWN && GLFW.glfwGetKey(client.getWindow().handle(), code) == GLFW.GLFW_PRESS;
                 if (down && !WAS_DOWN.get(i) && entry.enabled) {
                     String command = entry.command.trim();
                     if (command.startsWith("/")) command = command.substring(1);
