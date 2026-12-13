@@ -2,18 +2,17 @@
   "schemaVersion": 1,
   "id": "commandkey",
   "version": "${version}",
-  "name": "CommandKey + AutoTotem",
-  "description": "Atajos de comandos y equipamiento rápido de tótems desde el inventario a la mano secundaria.",
+  "name": "CommandKey + Range Highlight",
+  "description": "Atajos de comandos y resaltado rojo de jugadores y monstruos cercanos.",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "com.example.commandkey.CommandKey"
-    ]
+    "client": ["com.example.commandkey.CommandKey"]
   },
+  "mixins": ["rangehighlight.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.14.21",
-    "minecraft": "~1.20",
-    "java": ">=17",
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
