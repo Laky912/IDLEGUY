@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "rangehighlight",
+  "version": "2.0.0",
+  "name": "Range Highlight",
+  "description": "Resalta en rojo jugadores y monstruos a 3 bloques o menos.",
+  "environment": "client",
+  "mixins": ["rangehighlight.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
