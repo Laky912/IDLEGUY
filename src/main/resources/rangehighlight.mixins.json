@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "com.example.rangehighlight.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_25",
   "client": ["EntityMixin"],
   "injectors": { "defaultRequire": 1 }
 }
