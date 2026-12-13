@@ -51,7 +51,7 @@ public final class AutoTotem {
             }
 
             int inventoryIndex = -1;
-            for (int i = 0; i < inventory.size(); i++) {
+            for (int i = 0; i < 36; i++) {
                 if (inventory.getStack(i).isOf(Items.TOTEM_OF_UNDYING)) {
                     inventoryIndex = i;
                     break;
