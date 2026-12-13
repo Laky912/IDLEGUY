@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyMapping.Category;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
@@ -37,18 +38,17 @@ public class CommandKey implements ClientModInitializer {
                 "key.commandkey.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
-                if (client.screen == null) client.gui.setScreen(new CommandKeyScreen());
+                if (client.gui.screen() == null) client.gui.setScreen(new CommandKeyScreen());
             }
-            if (client.player == null || client.level == null || client.screen != null) {
+            if (client.player == null || client.level == null || client.gui.screen() != null) {
                 WAS_DOWN.clear();
                 return;
             }
-            long window = client.getWindow().getWindow();
             while (WAS_DOWN.size() < COMMANDS.size()) WAS_DOWN.add(false);
             for (int i = 0; i < COMMANDS.size(); i++) {
                 CommandEntry entry = COMMANDS.get(i);
                 int code = keyCode(entry.key);
-                boolean down = code != GLFW.GLFW_KEY_UNKNOWN && GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS;
+                boolean down = code != GLFW.GLFW_KEY_UNKNOWN && InputUtil.isKeyDown(client.getWindow(), code);
                 if (down && !WAS_DOWN.get(i) && entry.enabled) {
                     String command = entry.command.trim();
                     if (command.startsWith("/")) command = command.substring(1);
