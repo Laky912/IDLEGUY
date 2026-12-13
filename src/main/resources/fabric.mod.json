@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "commandkey",
   "version": "${version}",
-  "name": "CommandKey",
-  "description": "Asocia comandos personalizados a teclas desde un menú dentro del juego.",
+  "name": "CommandKey + AutoTotem",
+  "description": "Atajos de comandos y equipamiento rápido de tótems desde el inventario a la mano secundaria.",
   "environment": "client",
   "entrypoints": {
     "client": [
