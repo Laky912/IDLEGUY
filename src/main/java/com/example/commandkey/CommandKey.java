@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
@@ -23,7 +24,7 @@ import java.util.List;
 public class CommandKey implements ClientModInitializer {
     public static final List<CommandEntry> COMMANDS = new ArrayList<>();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path CONFIG = MinecraftClient.getInstance().runDirectory.toPath().resolve("config/commandkey.json");
+    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("commandkey.json");
     private static KeyBinding openMenu;
     private static final List<Boolean> WAS_DOWN = new ArrayList<>();
 
@@ -59,7 +60,11 @@ public class CommandKey implements ClientModInitializer {
     public static int keyCode(String key) {
         if (key == null || key.isBlank()) return GLFW.GLFW_KEY_UNKNOWN;
         String normalized = key.trim().toUpperCase();
-        if (normalized.length() == 1) return GLFW.glfwGetKeyScancode(GLFW.glfwGetKeyName(normalized.charAt(0), 0) == null ? GLFW.GLFW_KEY_UNKNOWN : normalized.charAt(0));
+        if (normalized.length() == 1) {
+            char c = normalized.charAt(0);
+            if (c >= 'A' && c <= 'Z') return GLFW.GLFW_KEY_A + (c - 'A');
+            if (c >= '0' && c <= '9') return GLFW.GLFW_KEY_0 + (c - '0');
+        }
         if (normalized.matches("F([1-9]|1[0-2])")) return GLFW.GLFW_KEY_F1 + Integer.parseInt(normalized.substring(1)) - 1;
         return switch (normalized) {
             case "SPACE" -> GLFW.GLFW_KEY_SPACE;
