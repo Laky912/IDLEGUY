@@ -49,5 +49,5 @@ jobs:
           path: |
             build/libs/CommandKey-*-26.2.jar
             build/libs/RangeHighlight-*-26.2.jar
-            autototem-1.20/build/libs/AutoTotem-*.jar
+            autototem-1.20/build/libs/autototem-*.jar
           if-no-files-found: error
