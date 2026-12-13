@@ -1,6 +1,6 @@
 package com.example.commandkey;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -97,22 +97,8 @@ public class CommandKeyScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
-        super.render(graphics, mouseX, mouseY, delta);
-        int left = this.width / 2 - 150;
-        graphics.drawCenteredString(font, "CommandKey", this.width / 2, 16, 0xFFFFFF);
-        graphics.drawString(font, "Comando", left, 36, 0xB8B8B8);
-        graphics.drawString(font, "Tecla", left + 212, 36, 0xB8B8B8);
-        graphics.drawString(font, "Tus comandos (máximo 6 visibles)", left, 101, 0xFFFFFF);
-        for (int i = 0; i < Math.min(CommandKey.COMMANDS.size(), 6); i++) {
-            CommandKey.CommandEntry entry = CommandKey.COMMANDS.get(i);
-            int y = 117 + i * 21;
-            String line = entry.command + "  [" + entry.key + "]";
-            graphics.drawString(font, line, left, y, entry.enabled ? 0xE0E0E0 : 0x777777);
-        }
-        if (!status.isEmpty()) graphics.drawCenteredString(font, status, this.width / 2, this.height - 42, 0xFFFF55);
-        graphics.drawString(font, "Abrir este menú: J (configurable en Controles)", 8, this.height - 12, 0xAAAAAA);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     @Override
