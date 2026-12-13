@@ -1,0 +1,110 @@
+package com.example.commandkey;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CommandKey implements ClientModInitializer {
+    public static final List<CommandEntry> COMMANDS = new ArrayList<>();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path CONFIG = MinecraftClient.getInstance().runDirectory.toPath().resolve("config/commandkey.json");
+    private static KeyBinding openMenu;
+    private static final List<Boolean> WAS_DOWN = new ArrayList<>();
+
+    @Override
+    public void onInitializeClient() {
+        load();
+        openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.commandkey.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.commandkey"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenu.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new CommandKeyScreen());
+            }
+            if (client.player == null || client.world == null || client.currentScreen != null) {
+                WAS_DOWN.clear();
+                return;
+            }
+            long window = client.getWindow().getHandle();
+            while (WAS_DOWN.size() < COMMANDS.size()) WAS_DOWN.add(false);
+            for (int i = 0; i < COMMANDS.size(); i++) {
+                CommandEntry entry = COMMANDS.get(i);
+                int code = keyCode(entry.key);
+                boolean down = code != GLFW.GLFW_KEY_UNKNOWN && GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS;
+                if (down && !WAS_DOWN.get(i) && entry.enabled) {
+                    String command = entry.command.trim();
+                    if (command.startsWith("/")) command = command.substring(1);
+                    if (!command.isBlank()) client.player.networkHandler.sendChatCommand(command);
+                }
+                WAS_DOWN.set(i, down);
+            }
+        });
+    }
+
+    public static int keyCode(String key) {
+        if (key == null || key.isBlank()) return GLFW.GLFW_KEY_UNKNOWN;
+        String normalized = key.trim().toUpperCase();
+        if (normalized.length() == 1) return GLFW.glfwGetKeyScancode(GLFW.glfwGetKeyName(normalized.charAt(0), 0) == null ? GLFW.GLFW_KEY_UNKNOWN : normalized.charAt(0));
+        if (normalized.matches("F([1-9]|1[0-2])")) return GLFW.GLFW_KEY_F1 + Integer.parseInt(normalized.substring(1)) - 1;
+        return switch (normalized) {
+            case "SPACE" -> GLFW.GLFW_KEY_SPACE;
+            case "ENTER" -> GLFW.GLFW_KEY_ENTER;
+            case "TAB" -> GLFW.GLFW_KEY_TAB;
+            case "RSHIFT" -> GLFW.GLFW_KEY_RIGHT_SHIFT;
+            case "LSHIFT" -> GLFW.GLFW_KEY_LEFT_SHIFT;
+            case "RCTRL" -> GLFW.GLFW_KEY_RIGHT_CONTROL;
+            case "LCTRL" -> GLFW.GLFW_KEY_LEFT_CONTROL;
+            case "ALT" -> GLFW.GLFW_KEY_LEFT_ALT;
+            default -> GLFW.GLFW_KEY_UNKNOWN;
+        };
+    }
+
+    public static void save() {
+        try {
+            Files.createDirectories(CONFIG.getParent());
+            JsonArray array = new JsonArray();
+            for (CommandEntry entry : COMMANDS) array.add(GSON.toJsonTree(entry));
+            Files.writeString(CONFIG, GSON.toJson(array));
+        } catch (IOException exception) {
+            exception.printStackTrace();
+        }
+        WAS_DOWN.clear();
+    }
+
+    private static void load() {
+        try {
+            if (!Files.exists(CONFIG)) return;
+            JsonElement parsed = JsonParser.parseString(Files.readString(CONFIG));
+            if (parsed.isJsonArray()) {
+                for (JsonElement element : parsed.getAsJsonArray()) {
+                    CommandEntry entry = GSON.fromJson(element, CommandEntry.class);
+                    if (entry != null && entry.command != null && entry.key != null) COMMANDS.add(entry);
+                }
+            }
+        } catch (Exception exception) {
+            System.err.println("[CommandKey] No se pudo cargar la configuración: " + exception.getMessage());
+        }
+    }
+
+    public static class CommandEntry {
+        public String command;
+        public String key;
+        public boolean enabled = true;
+        public CommandEntry(String command, String key) { this.command = command; this.key = key; }
+    }
+}
