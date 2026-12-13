@@ -4,7 +4,6 @@ plugins {
 
 version = project.mod_version
 group = project.maven_group
-base { archivesName = project.archives_base_name }
 
 repositories { }
 
@@ -14,13 +13,37 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
-processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") { expand "version": project.version }
-}
-
-tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.named('jar') { enabled = false }
+
+tasks.register('commandKeyJar', Jar) {
+    dependsOn tasks.named('classes')
+    archiveBaseName = 'CommandKey'
+    archiveVersion = project.mod_version
+    archiveClassifier = '26.2'
+    from(sourceSets.main.output) {
+        include 'com/example/commandkey/**'
+    }
+    from('src/commandkey/resources')
+}
+
+tasks.register('rangeHighlightJar', Jar) {
+    dependsOn tasks.named('classes')
+    archiveBaseName = 'RangeHighlight'
+    archiveVersion = project.mod_version
+    archiveClassifier = '26.2'
+    from(sourceSets.main.output) {
+        include 'com/example/rangehighlight/**'
+    }
+    from('src/rangehighlight/resources')
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('commandKeyJar')
+    dependsOn tasks.named('rangeHighlightJar')
 }
