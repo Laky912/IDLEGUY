@@ -8,11 +8,13 @@ import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.KeyMapping.Category;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
@@ -25,24 +27,23 @@ public class CommandKey implements ClientModInitializer {
     public static final List<CommandEntry> COMMANDS = new ArrayList<>();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("commandkey.json");
-    private static KeyBinding openMenu;
+    private static KeyMapping openMenu;
     private static final List<Boolean> WAS_DOWN = new ArrayList<>();
 
     @Override
     public void onInitializeClient() {
         load();
-        AutoTotem.initialize();
-        openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.commandkey.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.commandkey"));
+        openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.commandkey.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenu.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new CommandKeyScreen());
+            while (openMenu.consumeClick()) {
+                if (client.screen == null) client.gui.setScreen(new CommandKeyScreen());
             }
-            if (client.player == null || client.world == null || client.currentScreen != null) {
+            if (client.player == null || client.level == null || client.screen != null) {
                 WAS_DOWN.clear();
                 return;
             }
-            long window = client.getWindow().getHandle();
+            long window = client.getWindow().getWindow();
             while (WAS_DOWN.size() < COMMANDS.size()) WAS_DOWN.add(false);
             for (int i = 0; i < COMMANDS.size(); i++) {
                 CommandEntry entry = COMMANDS.get(i);
@@ -51,7 +52,7 @@ public class CommandKey implements ClientModInitializer {
                 if (down && !WAS_DOWN.get(i) && entry.enabled) {
                     String command = entry.command.trim();
                     if (command.startsWith("/")) command = command.substring(1);
-                    if (!command.isBlank()) client.player.networkHandler.sendChatCommand(command);
+                    if (!command.isBlank()) client.player.connection.sendCommand(command);
                 }
                 WAS_DOWN.set(i, down);
             }
