@@ -12,16 +12,12 @@ public abstract class EntityMixin {
     @Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
     private void rangehighlight$glow(CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
-        if (self.level().isClientSide && RangeCheck.inRange(self)) {
-            cir.setReturnValue(true);
-        }
+        if (RangeCheck.inRange(self)) cir.setReturnValue(true);
     }
 
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
     private void rangehighlight$color(CallbackInfoReturnable<Integer> cir) {
         Entity self = (Entity) (Object) this;
-        if (self.level().isClientSide && RangeCheck.inRange(self)) {
-            cir.setReturnValue(0xFF0000);
-        }
+        if (RangeCheck.inRange(self)) cir.setReturnValue(0xFF0000);
     }
 }
