@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "commandkey",
+  "version": "2.0.0",
+  "name": "CommandKey",
+  "description": "Asigna comandos a teclas y ejecútalos con una pulsación.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.commandkey.CommandKey"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
